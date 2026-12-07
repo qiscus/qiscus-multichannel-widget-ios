@@ -33,6 +33,13 @@ class QismoManager {
     var automaticSendMessage : String = ""
     var automaticSendMessageModel : QMessage? = nil
     var manualSendMessage : String = ""
+    /// bumped by clear() and by every login: a pending clear never clears a later login
+    private var clearGeneration = 0
+    /// clear() was called and waits for the device token removal
+    private(set) var isClearingUser = false
+    /// set by clear() until the session was cleared: a clear that the app did not live to finish
+    /// is finished on the next setup()
+    private var pendingClearKey: String { return "qismo_pending_clear_user_\(self.appID)" }
     
     func setUser(id: String, username: String, avatarUrl: String = "", userProperties :  [[String:Any]]? = nil) {
         self.userID = id
@@ -42,23 +49,55 @@ class QismoManager {
     }
     
     func getUser() -> QAccount?{
+        // clearUser() was called: the session is cleared once the device token removal answered
+        if self.isClearingUser { return nil }
         return self.qiscus.getUserData()
     }
     
     
     func clear() {
+        // QiscusCore 3.0.0-beta.24 builds a request (and reads the user token) asynchronously,
+        // after /config was loaded. Clearing the session right away would send the device token
+        // removal without a user token, and the previous customer would keep getting pushes on
+        // this device. So the session is cleared once the removal answered.
+        // The state below is changed by main thread callbacks only.
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { self.clear() }
+            return
+        }
+        self.clearGeneration += 1
+        let generation = self.clearGeneration
+        let core: QiscusCore = self.qiscus
+        self.isClearingUser = true
+        let pendingKey = self.pendingClearKey
+        UserDefaults.standard.set(true, forKey: pendingKey)
+        let clearSession: () -> Void = { [weak self] in
+            guard let self = self, self.clearGeneration == generation else { return }
+            // runs once (answer, error or fallback)
+            self.clearGeneration += 1
+            let clearing = self.clearGeneration
+            // with refresh token on, QiscusCore clears the session after its logout call answered:
+            // the user stays hidden (and the flag stays) until then, unless a login came first
+            core.clearUser { [weak self] (error) in
+                print("Qiscus clear user succeeded")
+                guard let self = self, self.clearGeneration == clearing else { return }
+                self.isClearingUser = false
+                UserDefaults.standard.removeObject(forKey: pendingKey)
+            }
+        }
         self.remove(deviceToken: self.deviceToken, isDevelopment: self.isDevelopment, onSuccess: { (success) in
-            //
+            clearSession()
         }) { (error) in
-            //
+            clearSession()
+        }
+        // never keep the session when the removal does not answer
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30) {
+            clearSession()
         }
         
         //self.userID = ""
         self.username = ""
         self.userProperties = nil
-        self.qiscus.clearUser { (error) in
-            print("Qiscus clear user succeeded")
-        }
         
         SharedPreferences.removeRoomId()
         //SharedPreferences.removeQiscusAccount()
@@ -73,12 +112,21 @@ class QismoManager {
         self.qiscus.connectionDelegate = self
         self.qiscus.setup(AppID: appID)
         
+        // clearUser() was called but the app ended before the session was cleared (a clear still
+        // running in this process finishes by itself)
+        if !self.isClearingUser, UserDefaults.standard.bool(forKey: self.pendingClearKey) {
+            UserDefaults.standard.removeObject(forKey: self.pendingClearKey)
+            self.qiscus.clearUser { (error) in
+                print("Qiscus clear user succeeded")
+            }
+        }
+        
         self.network = QismoNetworkManager(qiscusCore: self.qiscus)
         if let _server = server {
             self.qiscusServer = _server
         }
         
-        if let user = self.qiscus.getUserData() {
+        if !self.isClearingUser, let user = self.qiscus.getUserData() {
            // _ = self.qiscus.connect(delegate: self)
             self.setUser(id: user.id, username: user.name, avatarUrl: user.avatarUrl.absoluteString, userProperties: self.userProperties)
         }
@@ -165,6 +213,10 @@ class QismoManager {
     
     private func initChat(param : [String : Any], title : String, subtitle : String, callback: @escaping (UIViewController) -> Void){
         self.network.initiateChat(param: param as [String : Any], onSuccess: { roomId in
+            // logged in again: a clear() still waiting for the device token removal is dropped
+            self.clearGeneration += 1
+            self.isClearingUser = false
+            UserDefaults.standard.removeObject(forKey: self.pendingClearKey)
             SharedPreferences.saveParam(param: param)
             SharedPreferences.saveRoomId(id: roomId)
             _ = self.qiscus.connect(delegate: self)
@@ -212,6 +264,13 @@ class QismoManager {
     public func register(deviceToken token: String, isDevelopment: Bool = false, onSuccess: @escaping (Bool) -> Void, onError: @escaping (String) -> Void){
         self.deviceToken = token
         self.isDevelopment = isDevelopment
+        
+        // the session of the user being cleared would get this device token: keep it for the
+        // next login instead (updateDeviceToken)
+        if self.isClearingUser {
+            onError("User is being cleared, the device token is registered on the next chat")
+            return
+        }
         
         self.qiscus.shared.registerDeviceToken(token: self.deviceToken, isDevelopment: isDevelopment, onSuccess: { (success) in
             onSuccess(success)

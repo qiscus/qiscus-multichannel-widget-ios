@@ -92,7 +92,8 @@ public class QiscusMultichannelWidget {
     }
     
     public func isLoggedIn() -> Bool {
-        return manager.qiscus.isLogined
+        // clearUser() clears the session once the device token removal answered
+        return !manager.isClearingUser && manager.qiscus.isLogined
     }
     
     public func isMultichannelNotification(userInfo: [String:Any]) -> Bool {

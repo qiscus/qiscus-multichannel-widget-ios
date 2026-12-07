@@ -2,27 +2,83 @@
 
 ## Requirements
 
-* iOS 10.0+
-* minimum Xcode 11.4
+* iOS 15.0+
+* Xcode 15.0+ (Swift 5.9, needed by Alamofire 5.10)
 * Swift 5
 
 ## Dependency
 
+* [QiscusCore](https://github.com/qiscus/QiscusCore-iOS) 3.0.0-beta.24 (brings QiscusRealtime 1.10.0)
 * Alamofire
 * AlamofireImage
 * SwiftyJSON
-* QiscusCoreAPI
 * SDWebImage
+* SDWebImageWebPCoder
 
 ## Installation
 
-### CocoaPods
+Use Swift Package Manager.
 
-[CocoaPods](https://cocoapods.org/) is a dependency manager for Cocoa projects. For usage and installation instructions, visit their website. To integrate QiscusMultichannelWidget into your Xcode project using CocoaPods, specify it in your `Podfile`:
+> **CocoaPods is deprecated.** CocoaPods trunk became read-only on 2 December 2026, so new versions
+> of the widget and of QiscusCore (3.0.0-beta.24 and later, which need QiscusRealtime 1.10.0) are not
+> published as pods. Versions already on trunk only have the MQTT realtime transport (no Phoenix) and
+> do not get later fixes. Move to Swift Package Manager.
 
+### Swift Package Manager
+
+In Xcode: **File > Add Package Dependencies...**, enter
+`https://github.com/qiscus/qiscus-multichannel-widget-ios.git` and pick the `master` branch.
+QiscusCore 3.0.0-beta.24, QiscusRealtime and the other dependencies are resolved automatically.
+
+In a `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/qiscus/qiscus-multichannel-widget-ios.git", branch: "master"),
+],
+targets: [
+    .target(name: "<Your Target Name>", dependencies: [
+        .product(name: "QiscusMultichannelWidget", package: "qiscus-multichannel-widget-ios"),
+    ]),
+]
 ```
-pod 'QiscusMultichannelWidget', '~> 2.4.3'
+
+### Carthage
+
+Not supported for the widget yet. The repository `Cartfile` pins QiscusCore `== 3.0.0-beta.24`, but
+the widget framework project does not link SDWebImage / SDWebImageWebPCoder, which the widget uses,
+and still links the old `CocoaAsyncSocket.framework` instead of `MqttCocoaAsyncSocket`. Use Swift
+Package Manager.
+
+### Migrating from CocoaPods
+
+1. Remove `pod 'QiscusMultichannelWidget'` (and `pod 'QiscusCore'` / `pod 'QiscusRealtime'` if you
+   added them) from your `Podfile`, then run `pod install` (or `pod deintegrate` when it was your
+   only pod).
+2. Add the widget with Swift Package Manager as above.
+3. Make sure your deployment target is iOS 15.0 or later.
+
+Until you move, a `Podfile` can take the widget (from the version with QiscusCore 3.0.0-beta.24 on)
+and the new QiscusCore from git (see
+`Examples/cocoapods/Podfile`; the widget pods on trunk, up to 2.4.2, depend on an older QiscusCore):
+
+```ruby
+pod 'QiscusMultichannelWidget', :git => 'https://github.com/qiscus/qiscus-multichannel-widget-ios.git', :branch => 'master'
+pod 'QiscusCore', :git => 'https://github.com/qiscus/QiscusCore-iOS.git', :tag => '3.0.0-beta.24'
+pod 'QiscusRealtime', :git => 'https://github.com/qiscus/QiscusRealtime-iOS.git', :tag => '1.10.0'
 ```
+
+### QiscusCore 3.0.0-beta.24 behaviour changes
+
+* The realtime transport (MQTT, Phoenix, or both) follows the app setting on the server. In `phoenix`
+  mode online presence is not available; the widget does not depend on it.
+* Starting a chat as another user without `clearUser()` first now clears the previous user's local
+  data. Starting a chat as the same user keeps the local session and its unsent messages, as before.
+* The local database is cleared every 7 days and on the first launch after the upgrade (unsent
+  messages are kept); messages are loaded again from the server.
+* A message that gets no answer, an HTTP 5xx, 408 or 429 answer, or an expired token answer stays
+  pending (shown as sending) and is resent by QiscusCore, instead of failing. Other 4xx answers still
+  fail.
 
 ## How To Use
 
@@ -97,6 +153,14 @@ Use this function to clear the logged-in users.
 ```
 qiscusWidget.clearUser()
 ```
+
+When a device token was registered in this app run, `clearUser()` removes it first and clears the local
+session once the removal answered (or after 30 s without an answer). With refresh token enabled,
+QiscusCore also logs the user token out before it clears the session. Until the session is cleared,
+`isLoggedIn()` returns `false`, `getUser()` returns `nil`, and `register(deviceToken:)` calls `onError`
+and keeps the token for the next chat instead of registering it to the user being cleared (call these
+on the main thread). If the app ends before the session was cleared, the next
+`QiscusMultichannelWidget(appID:)` clears it locally; the device token may then still be registered.
 
 ### Hide system message 
 

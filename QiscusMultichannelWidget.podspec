@@ -2,7 +2,7 @@ Pod::Spec.new do |s|
 
 s.name         = "QiscusMultichannelWidget"
 
-s.version      = "2.4.3"
+s.version      = "2.5.0"
 
 s.summary      = "Customer Chat integration."
 
@@ -30,7 +30,9 @@ s.requires_arc	= false
 s.dependency 'Alamofire'
 s.dependency 'AlamofireImage'
 s.dependency 'SwiftyJSON'
-s.dependency 'QiscusCore', '3.0.0-beta.17'
+# CocoaPods is deprecated: trunk is read-only since 2 Dec 2026, so QiscusCore 3.0.0-beta.25
+# (and QiscusRealtime 1.10.0) are not on trunk. Install with Swift Package Manager (see README).
+s.dependency 'QiscusCore', '3.0.0-beta.25'
 s.dependency 'SDWebImage'
 s.dependency 'SDWebImageWebPCoder'
 #s.dependency 'CropViewController'

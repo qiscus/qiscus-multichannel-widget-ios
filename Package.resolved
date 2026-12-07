@@ -50,8 +50,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/qiscus/QiscusCore-iOS.git",
       "state" : {
-        "branch" : "support-carthage-v3",
-        "revision" : "87210824b53d29e7877d961c9c68693e236586b7"
+        "revision" : "aff50cb28ae76b0ec141c2066dce41823042d774",
+        "version" : "3.0.0-beta.25"
       }
     },
     {
@@ -59,8 +59,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/qiscus/QiscusRealtime-iOS.git",
       "state" : {
-        "revision" : "81ea3fa09599f787daafb6930682091fafdcf674",
-        "version" : "1.7.1"
+        "revision" : "5de78dd0e751522d1676071ecc78772f49828301",
+        "version" : "1.10.0"
       }
     },
     {

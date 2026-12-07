@@ -8,6 +8,10 @@ target 'Example' do
 
   #pod 'QiscusMultichannelWidget', '~> 2.2.1'
   pod 'QiscusMultichannelWidget', :path => '../../'
+  # CocoaPods trunk is read-only since 2 Dec 2026: QiscusCore 3.0.0-beta.25 and
+  # QiscusRealtime 1.10.0 are not on trunk, so they come from their git tags.
+  pod 'QiscusCore', :git => 'https://github.com/qiscus/QiscusCore-iOS.git', :tag => '3.0.0-beta.25'
+  pod 'QiscusRealtime', :git => 'https://github.com/qiscus/QiscusRealtime-iOS.git', :tag => '1.10.0'
   #pod 'QiscusCore', :path => '../../../../SDKV3/QiscusCore-iOS/'
   pod 'Localize-Swift', '~> 3.2'
 end

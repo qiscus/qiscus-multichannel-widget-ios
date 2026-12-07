@@ -8,7 +8,7 @@
 
 ## Dependency
 
-* [QiscusCore](https://github.com/qiscus/QiscusCore-iOS) 3.0.0-beta.24 (brings QiscusRealtime 1.10.0)
+* [QiscusCore](https://github.com/qiscus/QiscusCore-iOS) 3.0.0-beta.25 (brings QiscusRealtime 1.10.0)
 * Alamofire
 * AlamofireImage
 * SwiftyJSON
@@ -28,7 +28,7 @@ Use Swift Package Manager.
 
 In Xcode: **File > Add Package Dependencies...**, enter
 `https://github.com/qiscus/qiscus-multichannel-widget-ios.git` and pick the `master` branch.
-QiscusCore 3.0.0-beta.24, QiscusRealtime and the other dependencies are resolved automatically.
+QiscusCore 3.0.0-beta.25, QiscusRealtime and the other dependencies are resolved automatically.
 
 In a `Package.swift`:
 
@@ -45,7 +45,7 @@ targets: [
 
 ### Carthage
 
-Not supported for the widget yet. The repository `Cartfile` pins QiscusCore `== 3.0.0-beta.24`, but
+Not supported for the widget yet. The repository `Cartfile` pins QiscusCore `== 3.0.0-beta.25`, but
 the widget framework project does not link SDWebImage / SDWebImageWebPCoder, which the widget uses,
 and still links the old `CocoaAsyncSocket.framework` instead of `MqttCocoaAsyncSocket`. Use Swift
 Package Manager.
@@ -64,7 +64,7 @@ and the new QiscusCore from git (see
 
 ```ruby
 pod 'QiscusMultichannelWidget', :git => 'https://github.com/qiscus/qiscus-multichannel-widget-ios.git', :branch => 'master'
-pod 'QiscusCore', :git => 'https://github.com/qiscus/QiscusCore-iOS.git', :tag => '3.0.0-beta.24'
+pod 'QiscusCore', :git => 'https://github.com/qiscus/QiscusCore-iOS.git', :tag => '3.0.0-beta.25'
 pod 'QiscusRealtime', :git => 'https://github.com/qiscus/QiscusRealtime-iOS.git', :tag => '1.10.0'
 ```
 

@@ -30,9 +30,9 @@ s.requires_arc	= false
 s.dependency 'Alamofire'
 s.dependency 'AlamofireImage'
 s.dependency 'SwiftyJSON'
-# CocoaPods is deprecated: trunk is read-only since 2 Dec 2026, so QiscusCore 3.0.0-beta.24
+# CocoaPods is deprecated: trunk is read-only since 2 Dec 2026, so QiscusCore 3.0.0-beta.25
 # (and QiscusRealtime 1.10.0) are not on trunk. Install with Swift Package Manager (see README).
-s.dependency 'QiscusCore', '3.0.0-beta.24'
+s.dependency 'QiscusCore', '3.0.0-beta.25'
 s.dependency 'SDWebImage'
 s.dependency 'SDWebImageWebPCoder'
 #s.dependency 'CropViewController'

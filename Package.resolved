@@ -50,8 +50,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/qiscus/QiscusCore-iOS.git",
       "state" : {
-        "revision" : "685b3905728293283d1980bc7e9e8b8d48eeef51",
-        "version" : "3.0.0-beta.24"
+        "revision" : "aff50cb28ae76b0ec141c2066dce41823042d774",
+        "version" : "3.0.0-beta.25"
       }
     },
     {

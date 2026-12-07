@@ -27,14 +27,14 @@ Use Swift Package Manager.
 ### Swift Package Manager
 
 In Xcode: **File > Add Package Dependencies...**, enter
-`https://github.com/qiscus/qiscus-multichannel-widget-ios.git` and pick the `master` branch.
+`https://github.com/qiscus/qiscus-multichannel-widget-ios.git` and pick version `2.5.0`.
 QiscusCore 3.0.0-beta.25, QiscusRealtime and the other dependencies are resolved automatically.
 
 In a `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/qiscus/qiscus-multichannel-widget-ios.git", branch: "master"),
+    .package(url: "https://github.com/qiscus/qiscus-multichannel-widget-ios.git", exact: "2.5.0"),
 ],
 targets: [
     .target(name: "<Your Target Name>", dependencies: [
@@ -58,12 +58,12 @@ Package Manager.
 2. Add the widget with Swift Package Manager as above.
 3. Make sure your deployment target is iOS 15.0 or later.
 
-Until you move, a `Podfile` can take the widget (from the version with QiscusCore 3.0.0-beta.24 on)
+Until you move, a `Podfile` can take the widget (2.5.0 and later)
 and the new QiscusCore from git (see
 `Examples/cocoapods/Podfile`; the widget pods on trunk, up to 2.4.2, depend on an older QiscusCore):
 
 ```ruby
-pod 'QiscusMultichannelWidget', :git => 'https://github.com/qiscus/qiscus-multichannel-widget-ios.git', :branch => 'master'
+pod 'QiscusMultichannelWidget', :git => 'https://github.com/qiscus/qiscus-multichannel-widget-ios.git', :tag => '2.5.0'
 pod 'QiscusCore', :git => 'https://github.com/qiscus/QiscusCore-iOS.git', :tag => '3.0.0-beta.25'
 pod 'QiscusRealtime', :git => 'https://github.com/qiscus/QiscusRealtime-iOS.git', :tag => '1.10.0'
 ```

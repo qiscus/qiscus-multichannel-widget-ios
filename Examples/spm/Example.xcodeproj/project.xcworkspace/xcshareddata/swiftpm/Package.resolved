@@ -1,5 +1,5 @@
 {
-  "originHash" : "155d8530e0027c0bf87d5148333c10aaaa9d286276068fc93f81e789d880d374",
+  "originHash" : "df54a79b67b53b5b79916a90c22109d007e4259c1892cbcea9df256cdf9f6096",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/qiscus/QiscusCore-iOS.git",
       "state" : {
-        "branch" : "support-carthage-v3",
-        "revision" : "cc19df9daf450b01e69b9b06ec83d567329ee67e"
+        "revision" : "685b3905728293283d1980bc7e9e8b8d48eeef51",
+        "version" : "3.0.0-beta.24"
       }
     },
     {
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/qiscus/QiscusRealtime-iOS.git",
       "state" : {
-        "revision" : "ae446200a1d5c3ab94f6e13dbaaca15d41703496",
-        "version" : "1.8.0"
+        "revision" : "5de78dd0e751522d1676071ecc78772f49828301",
+        "version" : "1.10.0"
       }
     },
     {

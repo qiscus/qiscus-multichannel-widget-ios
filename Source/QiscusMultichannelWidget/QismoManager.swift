@@ -56,10 +56,14 @@ class QismoManager {
     
     
     func clear() {
-        // QiscusCore 3.0.0-beta.24 builds a request (and reads the user token) asynchronously,
-        // after /config was loaded. Clearing the session right away would send the device token
-        // removal without a user token, and the previous customer would keep getting pushes on
-        // this device. So the session is cleared once the removal answered.
+        // The session is cleared once the device token removal answered, so the previous
+        // customer stops getting pushes on this device:
+        // - QiscusCore 3.0.0-beta.24 read the user token when it built a request (after a hop,
+        //   and after the first /config when it had not loaded yet), so a removal followed by
+        //   clearUser() went out without a token. 3.0.0-beta.25 takes the token when the call is made, which fixes that.
+        // - It still does not order the requests: with refresh token on, clearUser() first calls
+        //   the server logout (which ends the user token), and that call can reach the server
+        //   before the removal, which then fails. Waiting for the removal answer keeps the order.
         // The state below is changed by main thread callbacks only.
         guard Thread.isMainThread else {
             DispatchQueue.main.async { self.clear() }
